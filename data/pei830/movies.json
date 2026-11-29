@@ -32053,5 +32053,20 @@
     "doubanRating": 7.3,
     "isTv": false,
     "subtype": "movie"
+  },
+  {
+    "title": "欢迎来龙餐馆",
+    "url": "https://movie.douban.com/subject/35811064/",
+    "date": "2026-11-29",
+    "rating": 2,
+    "status": "看过",
+    "comment": "",
+    "director": "文牧野",
+    "country": "中国大陆",
+    "year": "2026",
+    "genre": "",
+    "doubanRating": 8.7,
+    "isTv": false,
+    "subtype": "movie"
   }
 ]
