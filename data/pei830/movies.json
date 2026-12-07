@@ -32068,5 +32068,20 @@
     "doubanRating": 8.7,
     "isTv": false,
     "subtype": "movie"
+  },
+  {
+    "title": "泥面人",
+    "url": "https://movie.douban.com/subject/37154591/",
+    "date": "2026-12-07",
+    "rating": 4,
+    "status": "看过",
+    "comment": "",
+    "director": "詹姆斯·瓦特金斯",
+    "country": "美国",
+    "year": "2026",
+    "genre": "",
+    "doubanRating": 7.6,
+    "isTv": false,
+    "subtype": "movie"
   }
 ]
