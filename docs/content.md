@@ -58,8 +58,8 @@
 
 ## 观影数据
 
-- **增量**（`douban-incremental.mjs`）：抓列表页第 1 页（最近 30 条），按 URL 去重后追加。
-- **评分补充**（`douban-enrich.mjs`）：只补缺评分的条目，`MAX_PER_RUN` 限批。
+- **增量**（`douban-incremental.mjs`）：抓列表页第 1 页的全部条目，按 URL 去重后追加。
+- **评分补充**（`douban-enrich.mjs`）：补缺评分或地区的条目，`MAX_PER_RUN` 限批（未设时不限批）。
 - **全量初始化**（手动）：`DOUBAN_USER=pei830 DOUBAN_OUTPUT_DIR=data node scripts/douban-sync/douban-full-export.mjs`。
 - 评分 / 导演 / 地区是**同步时快照**；写 `movies.json` 时同步更新 `meta.json` 的 `updatedAt`。
 - 只自动发现公开仓库——私有仓库与 GitLab（evo_time）需手动加条目。
@@ -70,4 +70,4 @@
 
 - QG002：本文件的 records / projects 字段表 = `src/content.config.ts` 的 schema 键名与顺序；
 - QG004：records / projects 中英成对，`translationOf` 与文件名一致；
-- QG005：`data/*/meta.json` 的 `updatedAt` 是合法 ISO 时间且不在未来，`movies.json` 每条有 title / url。
+- QG005：`data/*/meta.json` 的 `updatedAt` 是合法 ISO 时间且不超出当前时间 24 小时，`movies.json` 每条有 title / url。
