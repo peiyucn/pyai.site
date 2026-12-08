@@ -16,7 +16,7 @@ pnpm dev
 pnpm run verify
 ```
 
-`pnpm run verify` runs ESLint, the repository policy checks, type checks, the policy regression tests and a production build. Pushing `main` deploys the site through `.github/workflows/publish.yml`, which checks open security alerts before deploying.
+`pnpm run verify` runs ESLint, the repository policy checks, type checks, the policy type check, the policy regression tests, the release gate self-test and a production build. Pushing `main` deploys the site through `.github/workflows/publish.yml`, which checks open security alerts before deploying.
 
 ## Docs
 

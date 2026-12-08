@@ -32,8 +32,7 @@ jobs:
           DOUBAN_OUTPUT_DIR: ${{ github.workspace }}/data
         run: node scripts/douban-sync/douban-incremental.mjs
 
-      - name: Enrich Douban ratings (new items)
-        if: steps.douban.outputs.new_count != '' && steps.douban.outputs.new_count != '0'
+      - name: Enrich Douban ratings (backfill)
         env:
           DOUBAN_USER: pei830
           DOUBAN_OUTPUT_DIR: ${{ github.workspace }}/data

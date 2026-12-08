@@ -11,9 +11,9 @@ Notes on how this site is built, for future maintenance.
 
 ## Stack
 
-- **Astro 5**: content-first static site framework
-- **i18n**: `locales: ['zh', 'en']` in `astro.config.mjs`, every language gets a prefix (`/zh/`, `/en/`)
-- **Content collections**: bilingual folders `src/content/posts/{zh,en}/`, with a `locale` field in frontmatter
+- **Astro 7**: content-first static site framework
+- **i18n**: `locales: ['zh', 'en']` in `astro.config.ts`, every language gets a prefix (`/zh/`, `/en/`)
+- **Content collections**: bilingual folders `src/content/records/{zh,en}/`, with a `locale` field in frontmatter
 
 ## Translation pairing
 
@@ -21,4 +21,4 @@ Translations share the same filename (slug) and point to each other via the `tra
 
 ## Deployment
 
-A GitHub Actions workflow builds and publishes to Pages (see `.github/workflows/deploy.yml`). The root path `/` redirects to `/zh/`.
+A GitHub Actions workflow builds and publishes to Pages (see `.github/workflows/publish.yml`). The root path `/` redirects to `/zh/`.

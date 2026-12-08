@@ -1,7 +1,7 @@
 import { ui, languages, type Locale, type UIKey } from './ui';
 
 
-export function isLocale(value: unknown): value is Locale {
+function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (languages as Record<string, string>)[value] !== undefined;
 }
 

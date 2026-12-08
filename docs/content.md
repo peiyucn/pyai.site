@@ -16,7 +16,7 @@
 ## 记录工作流
 
 1. 在 `drafts/` 新建 Markdown（中文即可），让 AI「处理 `drafts/xxx.md`」。
-2. 产出 `src/content/records/zh/xxx.md` 与 `src/content/records/en/xxx.md`，两份 `translationOf` 都写 `xxx`。
+2. 产出 `src/content/records/zh/xxx.md` 与 `src/content/records/en/xxx.md`，两份 `translationOf` 都写 `xxx`（projects 无此字段，靠同名文件配对）。
 3. 中文原样发布不润色（除非明确要求）；英文完整翻译、保持结构；正文用标准 Markdown、不重复标题。
 4. 未完成的加 `draft: true`，不进列表。
 5. 收尾跑 `pnpm run verify`；`drafts/` 手稿不删除，已处理就在顶部加 `<!-- processed -->`。
@@ -58,8 +58,8 @@
 
 ## 观影数据
 
-- **增量**（`douban-incremental.mjs`）：抓列表页第 1 页（最近 30 条），按 URL 去重后追加。
-- **评分补充**（`douban-enrich.mjs`）：只补缺评分的条目，`MAX_PER_RUN` 限批。
+- **增量**（`douban-incremental.mjs`）：抓列表页第 1 页的全部条目，按 URL 去重后追加。
+- **评分补充**（`douban-enrich.mjs`）：补缺评分或地区的条目，`MAX_PER_RUN` 限批（未设时不限批）。
 - **全量初始化**（手动）：`DOUBAN_USER=pei830 DOUBAN_OUTPUT_DIR=data node scripts/douban-sync/douban-full-export.mjs`。
 - 评分 / 导演 / 地区是**同步时快照**；写 `movies.json` 时同步更新 `meta.json` 的 `updatedAt`。
 - 只自动发现公开仓库——私有仓库与 GitLab（evo_time）需手动加条目。
@@ -70,4 +70,4 @@
 
 - QG002：本文件的 records / projects 字段表 = `src/content.config.ts` 的 schema 键名与顺序；
 - QG004：records / projects 中英成对，`translationOf` 与文件名一致；
-- QG005：`data/*/meta.json` 的 `updatedAt` 是合法 ISO 时间且不在未来，`movies.json` 每条有 title / url。
+- QG005：`data/*/meta.json` 的 `updatedAt` 是合法 ISO 时间且不超出当前时间 24 小时，`movies.json` 每条有 title / url。

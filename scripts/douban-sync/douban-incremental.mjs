@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { writeJsonAtomic, USER_AGENT, stripTags, sleep } from './lib.mjs';
 
 const USER = process.env.DOUBAN_USER;
 if (!USER) {
@@ -17,25 +18,11 @@ const META_PATH = path.join(OUTPUT_DIR, 'meta.json');
 
 const PENDING_PATH = path.join(OUTPUT_DIR, 'pending-enrich.json');
 
-const UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+const REQUEST_TIMEOUT_MS = 30_000;
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 30_000;
 
-const stripTags = (s) => {
-  let out = '';
-  let i = 0;
-  while (i < s.length) {
-    if (s[i] === '<') {
-      const end = s.indexOf('>', i);
-      i = end === -1 ? i + 1 : end + 1;
-    } else if (s[i] === '>') {
-      i++;
-    } else {
-      out += s[i++];
-    }
-  }
-  return out.trim();
-};
-
+const UA = USER_AGENT;
 
 function parseListPage(html) {
   const items = [];
@@ -68,24 +55,27 @@ async function main() {
 
 
   const url = `https://movie.douban.com/people/${USER}/collect?start=0&sort=time&rating=all&filter=all&mode=list`;
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let html = '';
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     try {
-      const resp = await fetch(url, { headers: { 'User-Agent': UA } });
+      const resp = await fetch(url, {
+        headers: { 'User-Agent': UA },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
       if (resp.ok) {
         html = await resp.text();
         break;
       }
-      console.error(`Failed to fetch list page: HTTP ${resp.status} (attempt ${attempt + 1}/3)`);
+      console.error(`Failed to fetch list page: HTTP ${resp.status} (attempt ${attempt + 1}/${MAX_ATTEMPTS})`);
     } catch (e) {
-      console.error(`Fetch error: ${e.message} (attempt ${attempt + 1}/3)`);
+      console.error(`Fetch error: ${e.message} (attempt ${attempt + 1}/${MAX_ATTEMPTS})`);
     }
-    if (attempt < 2) await sleep(30000);
+    if (attempt < MAX_ATTEMPTS - 1) await sleep(RETRY_DELAY_MS);
   }
   if (!html) {
-    console.error('Douban list page unavailable after 3 attempts. Skipping this run (will retry next cron).');
-    return;
+    console.error(`Douban list page unavailable after ${MAX_ATTEMPTS} attempts. Failing this run.`);
+    writeOutput('new_count', 0);
+    process.exit(1);
   }
   const items = parseListPage(html);
   console.log(`Fetched ${items.length} recent items`);
@@ -95,11 +85,7 @@ async function main() {
   if (fresh.length === 0) {
     console.log('No new items. Nothing to do.');
 
-    fs.writeFileSync(
-      META_PATH,
-      JSON.stringify({ updatedAt: new Date().toISOString(), type: 'douban-sync' }, null, 2),
-      'utf8',
-    );
+    writeJsonAtomic(META_PATH, { updatedAt: new Date().toISOString(), type: 'douban-sync' });
 
     writeOutput('new_count', 0);
     return;
@@ -125,10 +111,10 @@ async function main() {
     });
   }
 
-  fs.writeFileSync(JSON_PATH, JSON.stringify(movies, null, 2), 'utf8');
-  fs.writeFileSync(META_PATH, JSON.stringify({ updatedAt: new Date().toISOString(), type: 'douban-sync' }, null, 2), 'utf8');
+  writeJsonAtomic(JSON_PATH, movies);
+  writeJsonAtomic(META_PATH, { updatedAt: new Date().toISOString(), type: 'douban-sync' });
 
-  fs.writeFileSync(PENDING_PATH, JSON.stringify(fresh.map((it) => it.url), null, 2), 'utf8');
+  writeJsonAtomic(PENDING_PATH, fresh.map((it) => it.url));
   writeOutput('new_count', fresh.length);
   console.log(`Saved. Total now: ${movies.length}`);
 }

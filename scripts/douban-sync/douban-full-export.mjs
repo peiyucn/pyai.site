@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { writeJsonAtomic, USER_AGENT, stripTags, subjectId, sleep } from './lib.mjs';
 
 const USER = process.env.DOUBAN_USER;
 if (!USER) {
@@ -14,28 +15,7 @@ const BASE_DIR = process.env.DOUBAN_OUTPUT_DIR || path.join(os.homedir(), 'douba
 const OUTPUT_DIR = path.join(BASE_DIR, USER);
 
 const BASE = `https://movie.douban.com/people/${USER}/collect`;
-const UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-
-const stripTags = (s) => {
-  let out = '';
-  let i = 0;
-  while (i < s.length) {
-    if (s[i] === '<') {
-      const end = s.indexOf('>', i);
-      i = end === -1 ? i + 1 : end + 1;
-    } else if (s[i] === '>') {
-      i++;
-    } else {
-      out += s[i++];
-    }
-  }
-  return out.trim();
-};
-
+const UA = USER_AGENT;
 
 export function parseListPage(html) {
   const items = [];
@@ -87,12 +67,6 @@ export function extractYear(intro) {
 export function extractGenre(intro) {
   const m = intro.match(/\/\s*\d+分钟\s*\/\s*[^/]+\s*\/\s*([^/]+)/);
   return m ? m[1].trim() : '';
-}
-
-
-function subjectId(url) {
-  const m = url.match(/subject\/(\d+)\//);
-  return m ? m[1] : '';
 }
 
 
@@ -230,9 +204,11 @@ async function main() {
     year: it.year ?? '',
     genre: it.genre ?? '',
     doubanRating: it.doubanRating ?? 0,
+    isTv: it.isTv ?? false,
+    subtype: it.subtype ?? '',
   }));
-  fs.writeFileSync(jsonPath, JSON.stringify(output, null, 2), 'utf8');
-  fs.writeFileSync(path.join(OUTPUT_DIR, 'meta.json'), JSON.stringify({ updatedAt: new Date().toISOString(), type: 'douban-sync' }, null, 2), 'utf8');
+  writeJsonAtomic(jsonPath, output);
+  writeJsonAtomic(path.join(OUTPUT_DIR, 'meta.json'), { updatedAt: new Date().toISOString(), type: 'douban-sync' });
   console.log(`Written ${output.length} records to ${jsonPath}`);
 }
 

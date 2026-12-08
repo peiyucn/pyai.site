@@ -20,7 +20,6 @@ type MovieJson = {
   genre?: string;
   doubanRating?: number;
   isTv?: boolean;
-  subtype?: string;
 };
 
 function loadMoviesJson(): MovieJson[] {

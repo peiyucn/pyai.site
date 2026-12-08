@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeJsonAtomic, writeTextAtomic } from '../douban-sync/lib.mjs';
 
 const ROOT = process.cwd();
 const PROJECTS_DIR = path.join(ROOT, 'src', 'content', 'projects');
@@ -10,6 +11,9 @@ const META_PATH = path.join(ROOT, 'data', 'projects', 'meta.json');
 const GH_API = 'https://api.github.com';
 const GH_OWNER = process.env.PROJECTS_GITHUB_OWNER || 'peiyucn';
 const GH_TOKEN = process.env.GITHUB_TOKEN || '';
+const REQUEST_TIMEOUT_MS = 30_000;
+const MAX_REPO_PAGES = 5;
+const REPOS_PER_PAGE = 100;
 
 function apiHeaders() {
   const headers = { 'User-Agent': 'pyai-site-projects-sync', Accept: 'application/vnd.github+json' };
@@ -39,13 +43,13 @@ function repoKey(repoUrl) {
 
 async function listPublicRepos() {
   const repos = [];
-  for (let page = 1; page <= 5; page += 1) {
-    const url = `${GH_API}/users/${GH_OWNER}/repos?per_page=100&sort=updated&page=${page}`;
-    const resp = await fetch(url, { headers: apiHeaders() });
+  for (let page = 1; page <= MAX_REPO_PAGES; page += 1) {
+    const url = `${GH_API}/users/${GH_OWNER}/repos?per_page=${REPOS_PER_PAGE}&sort=updated&page=${page}`;
+    const resp = await fetch(url, { headers: apiHeaders(), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     if (!resp.ok) throw new Error(`HTTP ${resp.status} listing ${GH_OWNER} repos`);
     const batch = await resp.json();
     repos.push(...batch);
-    if (batch.length < 100) break;
+    if (batch.length < REPOS_PER_PAGE) break;
   }
   return repos.filter((repo) => !repo.fork);
 }
@@ -84,7 +88,7 @@ function buildFrontmatter(repo, locale) {
   if (Array.isArray(repo.topics) && repo.topics.length > 0) {
     lines.push(`topics: ${JSON.stringify(repo.topics)}`);
   }
-  if (repo.homepage) lines.push(`link: ${repo.homepage}`);
+  if (repo.homepage) lines.push(`link: ${JSON.stringify(repo.homepage)}`);
   lines.push('---', '');
   return lines.join('\n');
 }
@@ -95,10 +99,17 @@ async function discoverNewProjects() {
   const created = [];
   for (const repo of await listPublicRepos()) {
     if (existing.has(`${repo.owner.login}/${repo.name}`.toLowerCase())) continue;
+    const fileName = `${repo.name.toLowerCase()}.md`;
+    const targets = ['zh', 'en'].map((lang) => path.join(PROJECTS_DIR, lang, fileName));
+    const occupied = targets.find((filePath) => fs.existsSync(filePath));
+    if (occupied) {
+      console.warn(`Skip ${repo.html_url}: ${path.relative(ROOT, occupied)} already exists`);
+      continue;
+    }
     for (const lang of ['zh', 'en']) {
       const dir = path.join(PROJECTS_DIR, lang);
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, `${repo.name.toLowerCase()}.md`), buildFrontmatter(repo, lang), 'utf8');
+      writeTextAtomic(path.join(dir, fileName), buildFrontmatter(repo, lang));
     }
     created.push(repo.html_url);
   }
@@ -108,7 +119,7 @@ async function discoverNewProjects() {
 
 async function fetchRepo(owner, name) {
   const url = `${GH_API}/repos/${owner}/${name}`;
-  const resp = await fetch(url, { headers: apiHeaders() });
+  const resp = await fetch(url, { headers: apiHeaders(), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${owner}/${name}`);
   const data = await resp.json();
   return {
@@ -137,6 +148,7 @@ async function main() {
     discovered = await discoverNewProjects();
   } catch (err) {
     console.error(`Project discovery failed: ${err.message}`);
+    process.exit(1);
   }
 
   const repoMap = new Map();
@@ -159,6 +171,7 @@ async function main() {
   }
 
   const changed = [];
+  const failures = [];
   for (const [repo, info] of repoMap) {
     const { owner, name } = repoOwnerName(repo);
     let repoInfo;
@@ -166,15 +179,12 @@ async function main() {
       repoInfo = await fetchRepo(owner, name);
     } catch (err) {
       console.error(`Failed to fetch ${repo}: ${err.message}. Skipping.`);
+      failures.push(repo);
       continue;
     }
 
 
-    const newStatus = repoInfo.archived
-      ? 'archived'
-      : info.status === 'archived'
-        ? 'active'
-        : info.status;
+    const newStatus = repoInfo.archived ? 'archived' : info.status;
 
     let descChanged = false;
     let metaChanged = false;
@@ -218,7 +228,7 @@ async function main() {
       }
 
       if (fileChanged) {
-        fs.writeFileSync(filePath, content, 'utf8');
+        writeTextAtomic(filePath, content);
       }
     }
 
@@ -233,12 +243,9 @@ async function main() {
     }
   }
 
-  fs.mkdirSync(path.dirname(META_PATH), { recursive: true });
-  fs.writeFileSync(
-    META_PATH,
-    JSON.stringify({ updatedAt: new Date().toISOString(), type: 'projects-sync' }, null, 2),
-    'utf8',
-  );
+  if (changed.length > 0 || discovered.length > 0) {
+    writeJsonAtomic(META_PATH, { updatedAt: new Date().toISOString(), type: 'projects-sync' });
+  }
 
   if (discovered.length) {
     console.log(`Added ${discovered.length} new project(s):\n  ${discovered.join('\n  ')}`);
@@ -247,6 +254,10 @@ async function main() {
     console.log(`Updated ${changed.length} item(s):\n  ${changed.join('\n  ')}`);
   } else {
     console.log('No changes.');
+  }
+  if (failures.length > 0) {
+    console.error(`Failed to sync ${failures.length} repo(s): ${failures.join(', ')}`);
+    process.exit(1);
   }
 }
 

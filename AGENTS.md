@@ -144,7 +144,7 @@ Astro 中英双语静态博客，托管在 GitHub Pages，自定义域名 <https
 
 - 已开启：Dependabot alerts（仅报警）、CodeQL default setup（weekly，actions + JS/TS）、secret scanning + push protection、私有漏洞报告、根 `SECURITY.md`。
 - 保持关闭：Dependabot 自动升级 / security updates、secret scanning 非提供商模式、validity checks。
-- 未处理告警：Dependabot / Code scanning / Secret scanning 均为 0（升级 astro / zod / fast-xml-parser 后）。
+- 门禁要求 Dependabot / Code scanning / Secret scanning 三类告警均为 0 才放行部署；发布被拦时先查开放告警，按 [docs/dependency-notes.md](docs/dependency-notes.md) 手动升级清零。
 - 分支保护三层（2026-11-22 核验）：经典保护（`main` 禁删除、禁强推、enforce_admins、要求对话解决）+「默认分支轻保护」+「严格 PR 门禁」（required check `typecheck`，owner bypass = `pull_request`，`daily-sync` 部署密钥 bypass = `always`）+「发布 tag 保护」（`refs/tags/v*`）；合并仅 squash、合并后自动删分支。
 - 依赖升级手动执行，理由记 [docs/dependency-notes.md](docs/dependency-notes.md)；机器可读期望值见 meta-repo 的 `github-policy.json`。
 - 凭据：发布门禁 `SECURITY_ALERTS_TOKEN` 放 `github-pages` 环境级 secret；每日同步推送用仓库级 `SYNC_DEPLOY_KEY`（write 部署密钥，非发布凭据，泄漏即删 key 换新）。
