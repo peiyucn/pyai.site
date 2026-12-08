@@ -16,7 +16,7 @@
 ## 记录工作流
 
 1. 在 `drafts/` 新建 Markdown（中文即可），让 AI「处理 `drafts/xxx.md`」。
-2. 产出 `src/content/records/zh/xxx.md` 与 `src/content/records/en/xxx.md`，两份 `translationOf` 都写 `xxx`。
+2. 产出 `src/content/records/zh/xxx.md` 与 `src/content/records/en/xxx.md`，两份 `translationOf` 都写 `xxx`（projects 无此字段，靠同名文件配对）。
 3. 中文原样发布不润色（除非明确要求）；英文完整翻译、保持结构；正文用标准 Markdown、不重复标题。
 4. 未完成的加 `draft: true`，不进列表。
 5. 收尾跑 `pnpm run verify`；`drafts/` 手稿不删除，已处理就在顶部加 `<!-- processed -->`。

@@ -19,7 +19,7 @@ Welcome to my new site. It is built with [Astro](https://astro.build), bilingual
 
 ## How to write a post
 
-Create a Markdown file under `src/content/posts/en/`. Example frontmatter:
+Create a Markdown file under `src/content/records/en/`. Example frontmatter:
 
 ```yaml
 ---
@@ -31,4 +31,4 @@ locale: en
 ---
 ```
 
-Want a Chinese translation? Drop a same-named file under `src/content/posts/zh/` with `translationOf: <slug>`, and a language switch link appears automatically. Let AI translate it for you — takes seconds.
+Want a Chinese translation? Drop a same-named file under `src/content/records/zh/` with `translationOf: <slug>`, and a language switch link appears automatically. Let AI translate it for you — takes seconds.

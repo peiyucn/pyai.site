@@ -17,6 +17,10 @@ const META_PATH = path.join(OUTPUT_DIR, 'meta.json');
 
 const PENDING_PATH = path.join(OUTPUT_DIR, 'pending-enrich.json');
 
+const REQUEST_TIMEOUT_MS = 30_000;
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 30_000;
+
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 
@@ -70,22 +74,26 @@ async function main() {
   const url = `https://movie.douban.com/people/${USER}/collect?start=0&sort=time&rating=all&filter=all&mode=list`;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let html = '';
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     try {
-      const resp = await fetch(url, { headers: { 'User-Agent': UA } });
+      const resp = await fetch(url, {
+        headers: { 'User-Agent': UA },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
       if (resp.ok) {
         html = await resp.text();
         break;
       }
-      console.error(`Failed to fetch list page: HTTP ${resp.status} (attempt ${attempt + 1}/3)`);
+      console.error(`Failed to fetch list page: HTTP ${resp.status} (attempt ${attempt + 1}/${MAX_ATTEMPTS})`);
     } catch (e) {
-      console.error(`Fetch error: ${e.message} (attempt ${attempt + 1}/3)`);
+      console.error(`Fetch error: ${e.message} (attempt ${attempt + 1}/${MAX_ATTEMPTS})`);
     }
-    if (attempt < 2) await sleep(30000);
+    if (attempt < MAX_ATTEMPTS - 1) await sleep(RETRY_DELAY_MS);
   }
   if (!html) {
-    console.error('Douban list page unavailable after 3 attempts. Skipping this run (will retry next cron).');
-    return;
+    console.error(`Douban list page unavailable after ${MAX_ATTEMPTS} attempts. Failing this run.`);
+    writeOutput('new_count', 0);
+    process.exit(1);
   }
   const items = parseListPage(html);
   console.log(`Fetched ${items.length} recent items`);

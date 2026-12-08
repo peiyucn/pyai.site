@@ -64,7 +64,7 @@ async function main() {
     console.log(`Enriching ${targets.length} newly synced items (from pending-enrich.json)`);
   } else {
 
-    targets = movies.filter((m) => !m.isTv || !m.doubanRating || !m.country);
+    targets = movies.filter((m) => !m.doubanRating || !m.country);
     const done = movies.length - targets.length;
     console.log(`Total ${movies.length} | already enriched ${done} | to enrich ${targets.length}`);
     if (targets.length === 0) {
@@ -86,6 +86,7 @@ async function main() {
   const failedUrls = [];
 
   const limit = MAX_PER_RUN > 0 ? Math.min(targets.length, MAX_PER_RUN) : targets.length;
+  const deferredUrls = targets.slice(limit).map((item) => item.url);
   for (let i = 0; i < limit; i++) {
     const item = targets[i];
     const id = subjectId(item.url);
@@ -169,9 +170,10 @@ async function main() {
 
 
   if (fs.existsSync(PENDING_PATH)) {
-    if (failedUrls.length > 0) {
-      fs.writeFileSync(PENDING_PATH, JSON.stringify(failedUrls, null, 2), 'utf8');
-      console.log(`Kept ${failedUrls.length} failed items in pending-enrich.json for next retry.`);
+    const remaining = [...failedUrls, ...deferredUrls];
+    if (remaining.length > 0) {
+      fs.writeFileSync(PENDING_PATH, JSON.stringify(remaining, null, 2), 'utf8');
+      console.log(`Kept ${remaining.length} item(s) in pending-enrich.json for next retry.`);
     } else {
       fs.rmSync(PENDING_PATH, { force: true });
       console.log('Cleared pending-enrich.json.');

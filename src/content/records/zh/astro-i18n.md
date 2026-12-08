@@ -11,9 +11,9 @@ translationOf: astro-i18n
 
 ## 技术选型
 
-- **Astro 5**：内容驱动的静态站点框架
-- **i18n 配置**：`astro.config.mjs` 中设置 `locales: ['zh', 'en']`，所有语言带前缀（`/zh/`、`/en/`）
-- **内容集合**：`src/content/posts/{zh,en}/` 双语目录，frontmatter 用 `locale` 字段标记语言
+- **Astro 7**：内容驱动的静态站点框架
+- **i18n 配置**：`astro.config.ts` 中设置 `locales: ['zh', 'en']`，所有语言带前缀（`/zh/`、`/en/`）
+- **内容集合**：`src/content/records/{zh,en}/` 双语目录，frontmatter 用 `locale` 字段标记语言
 
 ## 翻译关联
 
@@ -21,4 +21,4 @@ translationOf: astro-i18n
 
 ## 部署
 
-GitHub Actions 自动构建并发布到 Pages，见 `.github/workflows/deploy.yml`。根路径 `/` 重定向到 `/zh/`。
+GitHub Actions 自动构建并发布到 Pages，见 `.github/workflows/publish.yml`。根路径 `/` 重定向到 `/zh/`。

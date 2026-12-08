@@ -19,7 +19,7 @@ translationOf: welcome
 
 ## 如何写一篇文章
 
-在 `src/content/posts/zh/` 下新建 Markdown 文件即可，frontmatter 示例如下：
+在 `src/content/records/zh/` 下新建 Markdown 文件即可，frontmatter 示例如下：
 
 ```yaml
 ---
@@ -31,4 +31,4 @@ locale: zh
 ---
 ```
 
-想提供英文翻译？在 `src/content/posts/en/` 下放同名文件，并加上 `translationOf: <slug>`，页面会自动出现语言切换链接。让 AI 帮你翻译一遍，几秒钟的事。
+想提供英文翻译？在 `src/content/records/en/` 下放同名文件，并加上 `translationOf: <slug>`，页面会自动出现语言切换链接。让 AI 帮你翻译一遍，几秒钟的事。

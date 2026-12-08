@@ -59,7 +59,7 @@
 - 幂等：豆瓣按 URL 去重、每轮限批（`MAX_PER_RUN`）；项目按仓库名去重。
 - 状态一致：写 `movies.json` 时同步更新 `meta.json` 的 `updatedAt`；解析失败一律返回安全默认值，不写坏数据。
 - 外部请求带超时；外部数据解析容错；失败在 CI 日志可见。
-- GITHUB_TOKEN 的 push 不触发其它 workflow，所以同步提交后由 workflow 内 `gh workflow run publish.yml` 触发部署。
+- 同步提交用部署密钥 `SYNC_DEPLOY_KEY` 直推 `main`，push 即触发 `publish.yml` 部署；该密钥是严格 ruleset 的 bypass actor。
 
 ## 构建与部署
 

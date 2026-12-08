@@ -230,6 +230,8 @@ async function main() {
     year: it.year ?? '',
     genre: it.genre ?? '',
     doubanRating: it.doubanRating ?? 0,
+    isTv: it.isTv ?? false,
+    subtype: it.subtype ?? '',
   }));
   fs.writeFileSync(jsonPath, JSON.stringify(output, null, 2), 'utf8');
   fs.writeFileSync(path.join(OUTPUT_DIR, 'meta.json'), JSON.stringify({ updatedAt: new Date().toISOString(), type: 'douban-sync' }, null, 2), 'utf8');
