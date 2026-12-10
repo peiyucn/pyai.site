@@ -16,31 +16,6 @@ export function paginate<T>(items: T[], page: number) {
 }
 
 
-export function getMoviesCount(): number {
-  try {
-    const file = path.resolve(process.cwd(), 'data', 'pei830', 'movies.json');
-    if (!fs.existsSync(file)) return 0;
-    const raw = fs.readFileSync(file, 'utf8');
-    return (JSON.parse(raw) as unknown[]).length;
-  } catch {
-    return 0;
-  }
-}
-
-
-export function getMoviesCountByType(type: 'films' | 'series'): number {
-  try {
-    const file = path.resolve(process.cwd(), 'data', 'pei830', 'movies.json');
-    if (!fs.existsSync(file)) return 0;
-    const raw = fs.readFileSync(file, 'utf8');
-    const rows = JSON.parse(raw) as { isTv?: boolean }[];
-    return rows.filter((m) => (type === 'series' ? m.isTv : !m.isTv)).length;
-  } catch {
-    return 0;
-  }
-}
-
-
 export function getMoviesMeta(): { updatedAt?: string } {
   try {
     const file = path.resolve(process.cwd(), 'data', 'pei830', 'meta.json');

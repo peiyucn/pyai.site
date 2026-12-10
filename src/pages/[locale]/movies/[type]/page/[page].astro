@@ -3,17 +3,18 @@ import ListLayout from '../../../../../layouts/ListLayout.astro';
 import MovieList from '../../../../../components/MovieList.astro';
 import type { Locale } from '../../../../../i18n/ui';
 import { t } from '../../../../../i18n/utils';
-import { getMovies, getMoviesCountByType, paginate } from '../../../../../utils/douban';
+import { getMovies, paginate } from '../../../../../utils/douban';
 
 type MovieFilter = 'films' | 'series';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
 
   const paths: { params: { locale: Locale; type: MovieFilter; page: string } }[] = [];
+  const movies = await getMovies();
   for (const locale of ['zh', 'en'] as Locale[]) {
     for (const type of ['films', 'series'] as MovieFilter[]) {
-      const count = getMoviesCountByType(type);
-      const totalPages = Math.max(1, Math.ceil(count / 50));
+      const filtered = movies.filter((m) => (type === 'series' ? m.data.isTv : !m.data.isTv));
+      const totalPages = paginate(filtered, 1).totalPages;
       for (let p = 2; p <= totalPages; p++) {
         paths.push({ params: { locale, type, page: String(p) } });
       }

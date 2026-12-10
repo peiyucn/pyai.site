@@ -3,12 +3,11 @@ import ListLayout from '../../../../layouts/ListLayout.astro';
 import MovieList from '../../../../components/MovieList.astro';
 import type { Locale } from '../../../../i18n/ui';
 import { t } from '../../../../i18n/utils';
-import { getMovies, getMoviesCount, paginate } from '../../../../utils/douban';
+import { getMovies, paginate } from '../../../../utils/douban';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
 
-  const count = getMoviesCount();
-  const totalPages = Math.max(1, Math.ceil(count / 50));
+  const totalPages = paginate(await getMovies(), 1).totalPages;
   const paths: { params: { locale: Locale; page: string } }[] = [];
   for (const locale of ['zh', 'en'] as Locale[]) {
     for (let p = 2; p <= totalPages; p++) {
