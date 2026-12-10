@@ -5,6 +5,16 @@ import path from 'node:path';
 
 export type Movie = CollectionEntry<'movies'>;
 
+export const MOVIES_PER_PAGE = 50;
+
+
+export function paginate<T>(items: T[], page: number) {
+  const totalPages = Math.max(1, Math.ceil(items.length / MOVIES_PER_PAGE));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const start = (currentPage - 1) * MOVIES_PER_PAGE;
+  return { items: items.slice(start, start + MOVIES_PER_PAGE), currentPage, totalPages };
+}
+
 
 export function getMoviesCount(): number {
   try {

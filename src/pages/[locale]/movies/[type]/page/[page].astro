@@ -3,9 +3,7 @@ import ListLayout from '../../../../../layouts/ListLayout.astro';
 import MovieList from '../../../../../components/MovieList.astro';
 import type { Locale } from '../../../../../i18n/ui';
 import { t } from '../../../../../i18n/utils';
-import { getMovies, getMoviesCountByType } from '../../../../../utils/douban';
-
-const PER_PAGE = 50;
+import { getMovies, getMoviesCountByType, paginate } from '../../../../../utils/douban';
 
 type MovieFilter = 'films' | 'series';
 
@@ -30,10 +28,7 @@ const movies = await getMovies();
 
 const filtered = movies.filter((m) => (type === 'series' ? m.data.isTv : !m.data.isTv));
 
-const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
-const currentPage = Math.min(Math.max(1, parseInt(page) || 1), totalPages);
-const start = (currentPage - 1) * PER_PAGE;
-const pageMovies = filtered.slice(start, start + PER_PAGE);
+const { items: pageMovies, currentPage, totalPages } = paginate(filtered, parseInt(page) || 1);
 ---
 
 <ListLayout

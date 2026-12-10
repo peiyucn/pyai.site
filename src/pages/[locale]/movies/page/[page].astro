@@ -3,9 +3,7 @@ import ListLayout from '../../../../layouts/ListLayout.astro';
 import MovieList from '../../../../components/MovieList.astro';
 import type { Locale } from '../../../../i18n/ui';
 import { t } from '../../../../i18n/utils';
-import { getMovies, getMoviesCount } from '../../../../utils/douban';
-
-const PER_PAGE = 50;
+import { getMovies, getMoviesCount, paginate } from '../../../../utils/douban';
 
 export function getStaticPaths() {
 
@@ -24,10 +22,7 @@ const { locale, page } = Astro.params as { locale: Locale; page: string };
 const pathname = Astro.url.pathname;
 const movies = await getMovies();
 
-const totalPages = Math.max(1, Math.ceil(movies.length / PER_PAGE));
-const currentPage = Math.min(Math.max(1, parseInt(page) || 1), totalPages);
-const start = (currentPage - 1) * PER_PAGE;
-const pageMovies = movies.slice(start, start + PER_PAGE);
+const { items: pageMovies, currentPage, totalPages } = paginate(movies, parseInt(page) || 1);
 ---
 
 <ListLayout

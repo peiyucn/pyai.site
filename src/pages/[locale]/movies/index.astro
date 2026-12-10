@@ -3,7 +3,7 @@ import ListLayout from '../../../layouts/ListLayout.astro';
 import MovieList from '../../../components/MovieList.astro';
 import type { Locale } from '../../../i18n/ui';
 import { t } from '../../../i18n/utils';
-import { getMovies, getMoviesMeta } from '../../../utils/douban';
+import { getMovies, getMoviesMeta, paginate } from '../../../utils/douban';
 import { formatSyncTimeUTC8 } from '../../../utils/date';
 
 export function getStaticPaths() {
@@ -14,10 +14,7 @@ const { locale } = Astro.params as { locale: Locale };
 const pathname = Astro.url.pathname;
 const movies = await getMovies();
 
-const PER_PAGE = 50;
-const currentPage = 1;
-const totalPages = Math.max(1, Math.ceil(movies.length / PER_PAGE));
-const pageMovies = movies.slice(0, PER_PAGE);
+const { items: pageMovies, currentPage, totalPages } = paginate(movies, 1);
 
 const meta = getMoviesMeta();
 const syncNote = meta.updatedAt
