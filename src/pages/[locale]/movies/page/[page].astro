@@ -3,14 +3,11 @@ import ListLayout from '../../../../layouts/ListLayout.astro';
 import MovieList from '../../../../components/MovieList.astro';
 import type { Locale } from '../../../../i18n/ui';
 import { t } from '../../../../i18n/utils';
-import { getMovies, getMoviesCount } from '../../../../utils/douban';
+import { getMovies, paginate } from '../../../../utils/douban';
 
-const PER_PAGE = 50;
+export async function getStaticPaths() {
 
-export function getStaticPaths() {
-
-  const count = getMoviesCount();
-  const totalPages = Math.max(1, Math.ceil(count / 50));
+  const totalPages = paginate(await getMovies(), 1).totalPages;
   const paths: { params: { locale: Locale; page: string } }[] = [];
   for (const locale of ['zh', 'en'] as Locale[]) {
     for (let p = 2; p <= totalPages; p++) {
@@ -24,10 +21,7 @@ const { locale, page } = Astro.params as { locale: Locale; page: string };
 const pathname = Astro.url.pathname;
 const movies = await getMovies();
 
-const totalPages = Math.max(1, Math.ceil(movies.length / PER_PAGE));
-const currentPage = Math.min(Math.max(1, parseInt(page) || 1), totalPages);
-const start = (currentPage - 1) * PER_PAGE;
-const pageMovies = movies.slice(start, start + PER_PAGE);
+const { items: pageMovies, currentPage, totalPages } = paginate(movies, parseInt(page) || 1);
 ---
 
 <ListLayout
