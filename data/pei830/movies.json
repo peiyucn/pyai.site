@@ -32083,5 +32083,50 @@
     "doubanRating": 7.6,
     "isTv": false,
     "subtype": "movie"
+  },
+  {
+    "title": "巨蟒博尤纳",
+    "url": "https://movie.douban.com/subject/35233878/",
+    "date": "2026-12-12",
+    "rating": 1,
+    "status": "看过",
+    "comment": "有蟒就好看，没蟒就稀烂，偏偏大部分时候都没蟒。",
+    "director": "迈克·P·纳尔逊",
+    "country": "美国",
+    "year": "2026",
+    "genre": "动作 / 惊悚 / 恐怖",
+    "doubanRating": 4.7,
+    "isTv": false,
+    "subtype": "movie"
+  },
+  {
+    "title": "鲸口脱险",
+    "url": "https://movie.douban.com/subject/36806762/",
+    "date": "2026-12-12",
+    "rating": 2,
+    "status": "看过",
+    "comment": "是生化危机爆发夜的那个倒霉蛋啊，怎么又演倒霉蛋？",
+    "director": "布莱恩·达菲尔德",
+    "country": "美国",
+    "year": "2026",
+    "genre": "剧情 / 惊悚 / 冒险",
+    "doubanRating": 6.1,
+    "isTv": false,
+    "subtype": "movie"
+  },
+  {
+    "title": "感染",
+    "url": "https://movie.douban.com/subject/1423035/",
+    "date": "2026-12-12",
+    "rating": 3,
+    "status": "看过",
+    "comment": "这片子寓意挺深刻的，画面恐怖+心理恐怖，不错！（不过看到那种粘稠的绿水横流，还真够恶心的...）",
+    "director": "落合正幸",
+    "country": "日本",
+    "year": "2004",
+    "genre": "剧情 / 恐怖",
+    "doubanRating": 7.3,
+    "isTv": false,
+    "subtype": "movie"
   }
 ]
