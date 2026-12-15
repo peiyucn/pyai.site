@@ -4,7 +4,7 @@ description: "Desk One (同桌) — one desk for you and harness. Notes, tasks, 
 locale: en
 repo: https://github.com/peiyucn/dsh-sparrow
 status: active
-updated: 2026-12-14
+updated: 2026-12-15
 stars: 15
 forks: 0
 language: TypeScript
