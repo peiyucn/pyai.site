@@ -41,6 +41,16 @@ Dependabot alert #47–#49（css-what），发布被安全门禁拦下两天（1
 
 仓库无 SVG 资产、`astro.config.ts` 未启用 SVG 优化，构建不经过 svgo；升级的兼容性由直接调用 `svgoOptimizer`、svgo 的 CJS 产物与 css-select 的 commonjs 产物在 Node 24 下加载验证兜底。
 
+### semver（alert #50）
+
+css-what 的 #47–#49 在 PR #16 合入后由 Dependabot 标记 fixed；同一时刻它对新锁文件开出 alert #50：
+
+| 包 | 处理 | 结果 |
+|---|---|---|
+| `semver` | 传递依赖 7.8.5 → 7.8.6（`pnpm update semver@7.8.6 --depth 100`） | 修 GHSA-rfgr-cjwv-66j6（范围解析 ReDoS） |
+
+`sharp@0.35.5`、`astro-eslint-parser@3.2.0`、`@typescript-eslint/typescript-estree@8.74.0`、`volar-service-typescript@0.0.71`、`typescript-auto-import-cache@0.3.6` 各自声明的范围都允许 7.8.6，未新增 override。只跑一次 `pnpm update semver --depth 100` 时 typescript-estree 仍留在 7.8.5，需显式指定版本再跑一次。
+
 ## 构建脚本
 
 `pnpm-workspace.yaml` 的 `allowBuilds` 只放行 `esbuild` / `sharp`（Astro 构建所需），新增需要构建脚本的依赖必须显式加白名单并说明理由。
