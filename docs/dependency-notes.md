@@ -17,6 +17,7 @@
 | `source-map-js` | `^1.2.2` | 修 GHSA-68fv-2mgg-jv7q（索引节偏移导致事件循环 DoS）。多个上游（@tailwindcss/node / css-tree / postcss）各自声明旧范围，统一 override |
 | `postcss-selector-parser` | `^7.1.6` | 修 PostCSS 选择器解析的二次方复杂度（CPU 耗尽）。advisory 的 patched 版本即 7.1.6，6.x 全在风险范围；@tailwindcss/typography 声明 6.x，这里跨大版本，只用于选择器解析，7.x 的 API 对解析用途兼容，由 build 验证兜底 |
 | `fast-uri` | `^3.1.7` | 修 GHSA-hrr3-gc8f-f4qj（百分号编码八位组导致主机名大小写归一不一致） |
+| `css-what` | `^8.1.0` | 修 GHSA-9j36-46c5-8qff / GHSA-4x64-245j-54h4 / GHSA-2xp8-p559-r942（深度嵌套选择器使 `parse()` / `stringify()` 递归爆栈、选择器分隔符未转义）。astro → svgo@4.1.0 与 css-select@6.0.0 都声明 `^7.0.0`，而 astro 最新 7.5.2 仍依赖 `svgo ^4.1.0`、svgo 最新即 4.1.0，升级上游无法清零，只能跨大版本 override。8.x 改为纯 ESM（7.x 是双格式），Node 24 下 `require()` 实测可加载，产物与 7.0.0 逐文件一致 |
 
 ## 2026-11-22 告警清零
 
@@ -29,6 +30,16 @@ Dependabot alert #41–#44（astro / zod / fast-xml-parser）：
 | `fast-xml-parser` | 传递依赖升到 `5.12.1` | 修未闭合 stop-node 的二次方扫描 |
 
 传递依赖用 `pnpm update zod fast-xml-parser --depth 100` 在各自声明范围内升级，没有新增 override。
+
+## 2026-12-17 告警清零
+
+Dependabot alert #47–#49（css-what），发布被安全门禁拦下两天（12-15、12-16），线上停在 12-14 的部署：
+
+| 包 | 处理 | 结果 |
+|---|---|---|
+| `css-what` | 传递依赖 7.0.0 → 8.1.0（override 跨大版本） | 修两条 CWE-674 递归爆栈与一条 CWE-116 输出转义 |
+
+仓库无 SVG 资产、`astro.config.ts` 未启用 SVG 优化，构建不经过 svgo；升级的兼容性由直接调用 `svgoOptimizer`、svgo 的 CJS 产物与 css-select 的 commonjs 产物在 Node 24 下加载验证兜底。
 
 ## 构建脚本
 
