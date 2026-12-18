@@ -58,10 +58,12 @@
 
 ## 观影数据
 
-- **增量**（`douban-incremental.mjs`）：抓列表页第 1 页的全部条目，按 URL 去重后追加。
-- **评分补充**（`douban-enrich.mjs`）：补缺评分或地区的条目，`MAX_PER_RUN` 限批（未设时不限批）。
+- **增量**（`douban-incremental.mjs`）：抓本人收藏列表页第 1 页的全部条目，按 URL 去重后追加；新条目与老条目的 `comment` 只取本人列表里的短评。
+- **评分补充**（`douban-enrich.mjs`）：补缺评分或地区的条目，`MAX_PER_RUN` 限批（未设时不限批）；只补评分 / 导演 / 地区 / 类型 / 年份 / 影剧标记，不碰 `comment`。
+- **短评回填**（手动，`douban-backfill-comments.mjs`）：逐页扫描本人全部收藏列表，只更新本人写过的 `comment`，空白短评记为空串，其余字段与顺序不动。
 - **全量初始化**（手动）：`DOUBAN_USER=pei830 DOUBAN_OUTPUT_DIR=data node scripts/douban-sync/douban-full-export.mjs`。
 - 评分 / 导演 / 地区是**同步时快照**；写 `movies.json` 时同步更新 `meta.json` 的 `updatedAt`。
+- `comment` 的约定：只存**本人**在豆瓣写的短评；豆瓣条目接口返回的 `short_comment` 是别人的热评，任何同步脚本都不得写入。页面直接展示 `comment`。
 - 只自动发现公开仓库——私有仓库与 GitLab（evo_time）需手动加条目。
 
 ## 校验

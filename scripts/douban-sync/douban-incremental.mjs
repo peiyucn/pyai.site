@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { writeJsonAtomic, USER_AGENT, stripTags, sleep } from './lib.mjs';
+import { writeJsonAtomic, USER_AGENT, sleep, parseListPage, applyOwnerComments } from './lib.mjs';
 
 const USER = process.env.DOUBAN_USER;
 if (!USER) {
@@ -23,24 +23,6 @@ const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 30_000;
 
 const UA = USER_AGENT;
-
-function parseListPage(html) {
-  const items = [];
-  const blocks = html.split(/<li id="list\d+" class="item[^"]*">/).slice(1);
-  for (const block of blocks) {
-    const titleMatch = block.match(/<div class="title">\s*<a href="([^"]+)">\s*([\s\S]*?)\s*<\/a>/);
-    if (!titleMatch) continue;
-    const url = titleMatch[1].trim();
-    const rawTitle = stripTags(titleMatch[2]);
-    const title = rawTitle.split(' / ')[0].trim();
-    const dateMatch = block.match(/(\d{4}-\d{2}-\d{2})/);
-    const date = dateMatch ? dateMatch[1] : '';
-    const ratingMatch = block.match(/<span class="rating(\d)-t"><\/span>/);
-    const rating = ratingMatch ? ratingMatch[1] : '';
-    items.push({ title, url, date, rating });
-  }
-  return items;
-}
 
 async function main() {
   if (!fs.existsSync(JSON_PATH)) {
@@ -80,11 +62,20 @@ async function main() {
   const items = parseListPage(html);
   console.log(`Fetched ${items.length} recent items`);
 
+  const ownerComments = new Map(
+    items.filter((it) => existingUrls.has(it.url)).map((it) => [it.url, it.comment]),
+  );
+  const synced = applyOwnerComments(movies, ownerComments);
+  const existing = synced.movies;
+  if (synced.changed > 0) {
+    console.log(`Updated owner short comments on ${synced.changed} existing item(s)`);
+  }
 
   const fresh = items.filter((it) => !existingUrls.has(it.url));
   if (fresh.length === 0) {
     console.log('No new items. Nothing to do.');
 
+    if (synced.changed > 0) writeJsonAtomic(JSON_PATH, existing);
     writeJsonAtomic(META_PATH, { updatedAt: new Date().toISOString(), type: 'douban-sync' });
 
     writeOutput('new_count', 0);
@@ -92,15 +83,16 @@ async function main() {
   }
 
   console.log(`Adding ${fresh.length} new items:`);
+  const output = [...existing];
   for (const it of fresh) {
     console.log(`  + ${it.title} (${it.date})`);
-    movies.push({
+    output.push({
       title: it.title,
       url: it.url,
       date: it.date,
       rating: parseInt(it.rating) || 0,
       status: '看过',
-      comment: '',
+      comment: it.comment ?? '',
       director: '',
       country: '',
       year: '',
@@ -111,12 +103,12 @@ async function main() {
     });
   }
 
-  writeJsonAtomic(JSON_PATH, movies);
+  writeJsonAtomic(JSON_PATH, output);
   writeJsonAtomic(META_PATH, { updatedAt: new Date().toISOString(), type: 'douban-sync' });
 
   writeJsonAtomic(PENDING_PATH, fresh.map((it) => it.url));
   writeOutput('new_count', fresh.length);
-  console.log(`Saved. Total now: ${movies.length}`);
+  console.log(`Saved. Total now: ${output.length}`);
 }
 
 
