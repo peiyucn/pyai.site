@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { writeJsonAtomic, USER_AGENT, stripTags, subjectId, sleep } from './lib.mjs';
+import { writeJsonAtomic, USER_AGENT, subjectId, sleep, parseListPage } from './lib.mjs';
 
 const USER = process.env.DOUBAN_USER;
 if (!USER) {
@@ -16,38 +16,6 @@ const OUTPUT_DIR = path.join(BASE_DIR, USER);
 
 const BASE = `https://movie.douban.com/people/${USER}/collect`;
 const UA = USER_AGENT;
-
-export function parseListPage(html) {
-  const items = [];
-
-  const blocks = html.split(/<li id="list\d+" class="item[^"]*">/).slice(1);
-  for (const block of blocks) {
-    const titleMatch = block.match(/<div class="title">\s*<a href="([^"]+)">\s*([\s\S]*?)\s*<\/a>/);
-    if (!titleMatch) continue;
-    const url = titleMatch[1].trim();
-    const rawTitle = stripTags(titleMatch[2]);
-
-    const title = rawTitle.split(' / ')[0].trim();
-
-
-    const dateMatch = block.match(/(\d{4}-\d{2}-\d{2})/);
-    const date = dateMatch ? dateMatch[1] : '';
-    const ratingMatch = block.match(/<span class="rating(\d)-t"><\/span>/);
-    const rating = ratingMatch ? ratingMatch[1] : '';
-
-
-    const commentMatch = block.match(/<span class="comment">([\s\S]*?)<\/span>/);
-    const comment = commentMatch ? stripTags(commentMatch[1]) : '';
-
-
-    const introMatch = block.match(/<span class="intro">([\s\S]*?)<\/span>/);
-    let intro = introMatch ? stripTags(introMatch[1]) : '';
-
-    items.push({ title, url, date, rating, comment, intro });
-  }
-  return items;
-}
-
 
 export function extractDirector(intro) {
   const m = intro.match(/\/\s*([^/]+?)\s*\/\s*\d+分钟/);
@@ -198,7 +166,7 @@ async function main() {
     date: it.date,
     rating: parseInt(it.rating) || 0,
     status: '看过',
-    comment: it.comment,
+    comment: it.comment ?? '',
     director: it.director ?? '',
     country: it.country ?? '',
     year: it.year ?? '',

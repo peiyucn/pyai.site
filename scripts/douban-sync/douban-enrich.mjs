@@ -116,9 +116,6 @@ async function main() {
           } else if (s.release_year) {
             item.year = String(s.release_year);
           }
-          if (s.short_comment && typeof s.short_comment.content === 'string' && !item.comment) {
-            item.comment = s.short_comment.content;
-          }
           ok++;
           break;
         } else if (resp.status === 400 || resp.status === 403 || resp.status === 429) {
