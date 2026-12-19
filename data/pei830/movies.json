@@ -32128,5 +32128,20 @@
     "doubanRating": 7.3,
     "isTv": false,
     "subtype": "movie"
+  },
+  {
+    "title": "黎明之后",
+    "url": "https://movie.douban.com/subject/38399223/",
+    "date": "2026-12-19",
+    "rating": 1,
+    "status": "看过",
+    "comment": "",
+    "director": "Olivier Boillot",
+    "country": "法国",
+    "year": "2026",
+    "genre": "剧情 / 科幻 / 悬疑 / 冒险",
+    "doubanRating": 0,
+    "isTv": false,
+    "subtype": "movie"
   }
 ]
