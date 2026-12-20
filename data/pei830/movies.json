@@ -32143,5 +32143,35 @@
     "doubanRating": 0,
     "isTv": false,
     "subtype": "movie"
+  },
+  {
+    "title": "野兽之心",
+    "url": "https://movie.douban.com/subject/36828393/",
+    "date": "2026-12-19",
+    "rating": 3,
+    "status": "看过",
+    "comment": "",
+    "director": "大卫·阿耶",
+    "country": "美国",
+    "year": "2026",
+    "genre": "剧情 / 动作 / 惊悚 / 冒险",
+    "doubanRating": 7.3,
+    "isTv": false,
+    "subtype": "movie"
+  },
+  {
+    "title": "复仇者联盟5",
+    "url": "https://movie.douban.com/subject/36011202/",
+    "date": "2026-12-19",
+    "rating": 1,
+    "status": "看过",
+    "comment": "",
+    "director": "安东尼·罗素 / 乔·罗素",
+    "country": "美国",
+    "year": "2026",
+    "genre": "动作 / 科幻 / 冒险",
+    "doubanRating": 5.8,
+    "isTv": false,
+    "subtype": "movie"
   }
 ]
