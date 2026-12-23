@@ -9,5 +9,5 @@ link: https://github.com/peiyucn/note2md
 language: PowerShell
 forks: 0
 stars: 1
-status: active
+status: archived
 ---
