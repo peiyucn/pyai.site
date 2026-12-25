@@ -32173,5 +32173,35 @@
     "doubanRating": 5.8,
     "isTv": false,
     "subtype": "movie"
+  },
+  {
+    "title": "咒怨2 录像带版",
+    "url": "https://movie.douban.com/subject/3393386/",
+    "date": "2026-12-25",
+    "rating": 2,
+    "status": "看过",
+    "comment": "",
+    "director": "清水崇",
+    "country": "日本",
+    "year": "2000",
+    "genre": "恐怖",
+    "doubanRating": 7.7,
+    "isTv": false,
+    "subtype": "movie"
+  },
+  {
+    "title": "咒怨 录像带版",
+    "url": "https://movie.douban.com/subject/1461079/",
+    "date": "2026-12-25",
+    "rating": 4,
+    "status": "看过",
+    "comment": "",
+    "director": "清水崇",
+    "country": "日本",
+    "year": "2000",
+    "genre": "恐怖 / 悬疑",
+    "doubanRating": 8,
+    "isTv": false,
+    "subtype": "movie"
   }
 ]
