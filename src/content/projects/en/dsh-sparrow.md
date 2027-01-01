@@ -5,7 +5,7 @@ locale: en
 repo: https://github.com/peiyucn/dsh-sparrow
 status: active
 updated: 2026-12-30
-stars: 15
+stars: 16
 forks: 0
 language: TypeScript
 topics: ["annotations","calendar","deepseek-harness","desk-one","dsh","dsh-plugin","notes","plugin","tasks"]
